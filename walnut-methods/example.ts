@@ -1,22 +1,18 @@
-import type { WalnutBaseContext } from './walnut';
+import type { WalnutWebContext } from './walnut';
 
 /** @walnut_method
- * name: Find Mean
- * description: Find the arithmetic mean of ${numbers} and store it in $[mean]
- * actionType: custom_find_mean
- * context: shared
+ * name: Login to Application
+ * description: Login with ${username} and ${password}
+ * actionType: custom_login
+ * context: web
  * needsLocator: false
- * category: Data Processing
+ * category: Authentication
  */
-export async function findMean(ctx: WalnutBaseContext) {
-  // Provide numbers as a comma-separated list, for example: 2, 4, 6.
-  const values = ctx.args[0].split(',').map((value) => value.trim());
-  const numbers = values.map(Number);
-
-  if (values.some((value) => value === '') || numbers.some((value) => !Number.isFinite(value))) {
-    throw new Error('Provide a comma-separated list of finite numbers.');
-  }
-
-  const mean = numbers.reduce((sum, value) => sum + value, 0) / numbers.length;
-  ctx.setVariable(ctx.args[1], mean);
+export async function login(ctx: WalnutWebContext) {
+  // ctx.args contains resolved values from ${...} placeholders in the description, in order
+  await ctx.navigate(ctx.testBaseUrl + '/login');
+  await ctx.type('[data-testid="username"]', ctx.args[0]);
+  await ctx.type('[data-testid="password"]', ctx.args[1]);
+  await ctx.click('[data-testid="submit"]');
+  await ctx.verifyTextVisible('Dashboard');
 }
